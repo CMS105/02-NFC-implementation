@@ -40,6 +40,25 @@ class RoomCustomerRepositoryImpl(
         }
     }
 
+    override suspend fun getCustomerBySecurityCode(code: String): Result<Customer> = withContext(Dispatchers.IO) {
+        val sanitizedCode = code.trim().uppercase()
+        if (sanitizedCode.isEmpty()) {
+            return@withContext Result.failure(IllegalArgumentException("Security Code cannot be empty."))
+        }
+
+        val entity = dbHelper.getCustomerByUniqueCode(sanitizedCode)
+        if (entity != null) {
+            Result.success(mapEntityToCustomer(entity))
+        } else {
+            val sample = SampleCustomerData.customers.find { it.uniqueNfcCode.uppercase() == sanitizedCode }
+            if (sample != null) {
+                Result.success(sample)
+            } else {
+                Result.failure(NoSuchElementException("No customer record matches Security Code '$sanitizedCode'."))
+            }
+        }
+    }
+
     override suspend fun getCustomerByTagValue(tagValue: String): Result<Customer> = withContext(Dispatchers.IO) {
         val sanitizedTag = tagValue.trim()
         val entity = dbHelper.getCustomerByTagValue(sanitizedTag)

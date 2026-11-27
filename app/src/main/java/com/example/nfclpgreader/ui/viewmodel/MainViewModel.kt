@@ -158,23 +158,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun searchCustomerById(customerId: String) {
-        val sanitizedId = customerId.trim()
-        if (sanitizedId.isEmpty()) {
-            _searchError.value = "Please enter a Customer ID"
+    /**
+     * Manual Customer Lookup: Searches database by assigned 10-character Security Code.
+     */
+    fun searchCustomerById(inputCode: String) {
+        val sanitizedCode = inputCode.trim()
+        if (sanitizedCode.isEmpty()) {
+            _searchError.value = "Please enter a Security Code"
             return
         }
 
         viewModelScope.launch {
-            repository.getCustomerById(sanitizedId).fold(
+            repository.getCustomerBySecurityCode(sanitizedCode).fold(
                 onSuccess = { customer ->
                     _searchError.value = null
                     _currentScreen.value = AppScreen.CustomerDetails(customer)
                 },
                 onFailure = {
-                    _searchError.value = "Customer not found"
+                    _searchError.value = "No customer matches Security Code '$sanitizedCode'"
                     _currentScreen.value = AppScreen.CustomerNotFound(
-                        customerId = sanitizedId,
+                        customerId = sanitizedCode,
                         customerName = null,
                         tagValue = ""
                     )

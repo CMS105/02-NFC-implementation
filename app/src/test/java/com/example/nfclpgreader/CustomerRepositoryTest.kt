@@ -31,6 +31,39 @@ class CustomerRepositoryTest {
     }
 
     @Test
+    fun testManualLookupByValidSecurityCode() = runBlocking {
+        val result = repository.getCustomerBySecurityCode("YHWP84PENQ")
+        assertTrue(result.isSuccess)
+
+        val customer = result.getOrNull()
+        assertNotNull(customer)
+        assertEquals("CUS001", customer?.customerId)
+        assertEquals("M S CHIRAG", customer?.fullName)
+    }
+
+    @Test
+    fun testManualLookupByInvalidSecurityCode() = runBlocking {
+        val result = repository.getCustomerBySecurityCode("INVALIDCODE")
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun testManualLookupByEmptyOrWhitespaceCode() = runBlocking {
+        val result = repository.getCustomerBySecurityCode("   ")
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun testManualLookupCaseInsensitivity() = runBlocking {
+        val result = repository.getCustomerBySecurityCode("m4up8h5pe8")
+        assertTrue(result.isSuccess)
+
+        val customer = result.getOrNull()
+        assertEquals("CUS002", customer?.customerId)
+        assertEquals("DIGANTH", customer?.fullName)
+    }
+
+    @Test
     fun testCorrectIdButIncorrectCodeRejection() = runBlocking {
         val customer = repository.getCustomerById("CUS001").getOrNull()
         assertNotNull(customer)
@@ -45,7 +78,7 @@ class CustomerRepositoryTest {
         assertNotNull(customer)
 
         val lowerCaseCode = "yhwp84penq"
-        // Case-sensitive check must fail
+        // Case-sensitive check must fail for tag verification
         assertFalse(lowerCaseCode == customer?.uniqueNfcCode)
     }
 

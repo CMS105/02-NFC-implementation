@@ -24,6 +24,20 @@ class LocalCustomerRepositoryImpl : CustomerRepository {
         }
     }
 
+    override suspend fun getCustomerBySecurityCode(code: String): Result<Customer> {
+        delay(100)
+        val sanitizedCode = code.trim().uppercase()
+        val customer = SampleCustomerData.customers.find {
+            it.uniqueNfcCode.uppercase() == sanitizedCode
+        }
+
+        return if (customer != null) {
+            Result.success(customer)
+        } else {
+            Result.failure(NoSuchElementException("No customer record matches Security Code '$sanitizedCode'."))
+        }
+    }
+
     override suspend fun getCustomerByTagValue(tagValue: String): Result<Customer> {
         return getCustomerById(tagValue)
     }

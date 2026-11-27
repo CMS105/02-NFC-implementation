@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nfclpgreader.R
 import com.example.nfclpgreader.ui.components.GasSevaHeader
 import com.example.nfclpgreader.ui.theme.BackgroundWhite
 import com.example.nfclpgreader.ui.theme.CardBorder
@@ -109,7 +108,7 @@ fun SearchCustomerScreen(
                         .padding(20.dp)
                 ) {
                     Text(
-                        text = "Enter Customer ID",
+                        text = "Enter Security Code",
                         style = MaterialTheme.typography.titleMedium.copy(
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
@@ -120,7 +119,7 @@ fun SearchCustomerScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = "Enter the unique Customer ID printed on passbook (e.g. CUS001)",
+                        text = "Enter the 10-character Security ID / Security Code assigned to customer (e.g. YHWP84PENQ)",
                         style = MaterialTheme.typography.bodyMedium.copy(
                             color = TextSecondary,
                             fontSize = 13.sp
@@ -135,8 +134,8 @@ fun SearchCustomerScreen(
                             searchInput = it
                             localError = null
                         },
-                        label = { Text("Customer ID") },
-                        placeholder = { Text("e.g. CUS001") },
+                        label = { Text("Security Code") },
+                        placeholder = { Text("e.g. YHWP84PENQ") },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Search,
@@ -187,7 +186,7 @@ fun SearchCustomerScreen(
                     Button(
                         onClick = {
                             if (searchInput.trim().isEmpty()) {
-                                localError = "Please enter a Customer ID"
+                                localError = "Please enter a Security Code"
                             } else {
                                 localError = null
                                 onSearch(searchInput.trim())

@@ -156,6 +156,39 @@ class AppDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_N
         }
     }
 
+    /**
+     * Searches database for a customer by their unique 10-character Security Code.
+     * Rejects duplicates as a data integrity protection mechanism.
+     */
+    fun getCustomerByUniqueCode(uniqueCode: String): CustomerEntity? {
+        val sanitizedCode = uniqueCode.trim().uppercase()
+        if (sanitizedCode.isEmpty()) return null
+
+        val db = readableDatabase
+        val cursor = db.query(
+            TABLE_CUSTOMERS,
+            arrayOf(COL_CUSTOMER_ID, COL_CUSTOMER_NAME, COL_PHOTO_PATH, COL_UNIQUE_NFC_CODE),
+            "$COL_UNIQUE_NFC_CODE = ?",
+            arrayOf(sanitizedCode),
+            null, null, null, "2"
+        )
+        return cursor.use {
+            if (it.count > 1) {
+                // Integrity safety: Duplicate security codes found
+                null
+            } else if (it.moveToFirst()) {
+                CustomerEntity(
+                    customerId = it.getString(0),
+                    customerName = it.getString(1),
+                    photoPath = it.getString(2),
+                    uniqueNfcCode = it.getString(3) ?: ""
+                )
+            } else {
+                null
+            }
+        }
+    }
+
     fun getCustomerByTagValue(tagValue: String): CustomerEntity? {
         val db = readableDatabase
         val query = """

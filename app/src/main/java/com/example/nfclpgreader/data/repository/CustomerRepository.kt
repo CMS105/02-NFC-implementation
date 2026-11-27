@@ -12,6 +12,11 @@ interface CustomerRepository {
     suspend fun getCustomerById(customerId: String): Result<Customer>
 
     /**
+     * Search customer by assigned 10-character Security ID / Security Code.
+     */
+    suspend fun getCustomerBySecurityCode(code: String): Result<Customer>
+
+    /**
      * Look up customer by scanned NFC tag NDEF value.
      */
     suspend fun getCustomerByTagValue(tagValue: String): Result<Customer>
